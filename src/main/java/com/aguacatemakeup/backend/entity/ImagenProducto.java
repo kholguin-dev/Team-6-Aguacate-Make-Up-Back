@@ -25,7 +25,8 @@ public class ImagenProducto {
     @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
 
-    @Column(name = "url", length = 500, nullable = false)
+    // MEDIUMTEXT: admite rutas, URLs y también imágenes en Base64 (data:image/...)
+    @Column(name = "url", columnDefinition = "MEDIUMTEXT", nullable = false)
     private String url;
 
     @Column(name = "texto_alternativo")
