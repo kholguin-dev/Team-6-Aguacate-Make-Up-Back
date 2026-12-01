@@ -191,6 +191,12 @@ public class SecurityConfig {
                                 HttpMethod.DELETE,
                                 "/api/subcategorias/**"
                         ).hasRole("ADMINISTRADOR")
+                        // SWAGGER: permitir acceso a la documentación API
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
 
                         // Cualquier otra solicitud necesita autenticación
                         .anyRequest().authenticated()
