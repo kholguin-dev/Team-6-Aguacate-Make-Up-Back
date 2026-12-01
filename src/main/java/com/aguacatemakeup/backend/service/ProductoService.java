@@ -2,9 +2,11 @@
 package com.aguacatemakeup.backend.service;
 
 import com.aguacatemakeup.backend.dto.CrearProductoDTO;
+import com.aguacatemakeup.backend.entity.ImagenProducto;
 import com.aguacatemakeup.backend.entity.Producto;
 import com.aguacatemakeup.backend.entity.Subcategoria;
 import com.aguacatemakeup.backend.entity.EstadoProducto;
+import com.aguacatemakeup.backend.repository.ImagenProductoRepository;
 import com.aguacatemakeup.backend.repository.ProductoRepository;
 import com.aguacatemakeup.backend.repository.SubcategoriaRepository;
 import com.aguacatemakeup.backend.repository.DetalleCarritoRepository;
@@ -21,15 +23,18 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final SubcategoriaRepository subcategoriaRepository;
     private final DetalleCarritoRepository detalleCarritoRepository;
+    private final ImagenProductoRepository imagenProductoRepository;
 
     public ProductoService(
             ProductoRepository productoRepository,
             SubcategoriaRepository subcategoriaRepository,
-            DetalleCarritoRepository detalleCarritoRepository) {
+            DetalleCarritoRepository detalleCarritoRepository,
+            ImagenProductoRepository imagenProductoRepository) {
 
         this.productoRepository = productoRepository;
         this.subcategoriaRepository = subcategoriaRepository;
         this.detalleCarritoRepository = detalleCarritoRepository;
+        this.imagenProductoRepository = imagenProductoRepository;
     }
 
     // 1. Obtener todos los productos
@@ -88,7 +93,46 @@ public class ProductoService {
             producto.setActivo(true);
         }
 
-        return productoRepository.save(producto);
+        Producto productoGuardado = productoRepository.save(producto);
+
+        // Guardar la imagen principal enviada junto con el producto.
+        guardarImagenPrincipal(productoGuardado, productoDTO);
+
+        return productoGuardado;
+    }
+
+    // Registrar la imagen principal del producto recién creado.
+    private void guardarImagenPrincipal(
+            Producto producto, CrearProductoDTO productoDTO) {
+
+        String url = productoDTO.getImagen();
+
+        // Sin imagen, o con la imagen por defecto del front (logo): no se guarda.
+        if (url == null || url.isBlank()
+                || url.contains("logo.png")) {
+            return;
+        }
+
+        url = url.trim();
+
+        if (url.length() > ImagenProductoService.LIMITE_URL_IMAGEN) {
+            throw new RuntimeException("La imagen es demasiado grande");
+        }
+
+        String textoAlternativo =
+                productoDTO.getTextoAlternativo() != null
+                        && !productoDTO.getTextoAlternativo().isBlank()
+                        ? productoDTO.getTextoAlternativo().trim()
+                        : producto.getNombre();
+
+        ImagenProducto imagen = new ImagenProducto();
+        imagen.setProducto(producto);
+        imagen.setUrl(url);
+        imagen.setTextoAlternativo(textoAlternativo);
+        imagen.setEsPrincipal(true);
+        imagen.setOrden(1);
+
+        imagenProductoRepository.save(imagen);
     }
 
     // Convertir los datos del DTO en una entidad Producto.

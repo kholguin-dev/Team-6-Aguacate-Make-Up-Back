@@ -13,6 +13,9 @@ import java.util.List;
 @Service
 public class ImagenProductoService {
 
+    // Máximo de caracteres de la URL/Base64 de una imagen (~2 MB de texto)
+    public static final int LIMITE_URL_IMAGEN = 3_000_000;
+
     private final ImagenProductoRepository imagenProductoRepository;
     private final ProductoRepository productoRepository;
 
@@ -183,9 +186,10 @@ public class ImagenProductoService {
                     "La URL de la imagen es obligatoria");
         }
 
-        if (imagen.getUrl().length() > 500) {
+        // La columna es MEDIUMTEXT; este límite evita imágenes desproporcionadas
+        if (imagen.getUrl().length() > LIMITE_URL_IMAGEN) {
             throw new RuntimeException(
-                    "La URL no puede superar 500 caracteres");
+                    "La imagen es demasiado grande");
         }
 
         if (imagen.getTextoAlternativo() == null
