@@ -49,6 +49,10 @@ public class SecurityConfig {
                         // Permitir peticiones preflight OPTIONS para CORS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                        // Ruta interna de errores de Spring: debe ser pública para que
+                        // el cliente reciba el código y el mensaje reales (no un 403 vacío)
+                        .requestMatchers("/error").permitAll()
+
                         // REGISTRO: cualquier persona puede registrarse
                         .requestMatchers(
                                 HttpMethod.POST,

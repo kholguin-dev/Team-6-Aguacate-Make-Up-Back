@@ -9,6 +9,8 @@ import com.aguacatemakeup.backend.dto.LoginRespuestaDTO;
 import com.aguacatemakeup.backend.repository.UsuariosRepository;
 
 /* SPRING SECURITY */
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.stereotype.Service;
@@ -50,14 +52,14 @@ public class AuthService {
         /* 2. Busca user x mail  */
         Usuarios usuario = usuariosRepository
                 .findByCorreo(datos.getCorreo().trim())
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new BadCredentialsException(
                         "Correo o contraseña incorrectos."
                 ));
 
 
         /* 3. Valida estado de la cuenta */
         if (!Boolean.TRUE.equals(usuario.getActivo())) {
-            throw new IllegalStateException(
+            throw new DisabledException(
                     "La cuenta se encuentra desactivada."
             );
         }
@@ -68,7 +70,7 @@ public class AuthService {
                 usuario.getPasswordHash()
         );
         if (!contrasenaCorrecta) {
-            throw new IllegalArgumentException(
+            throw new BadCredentialsException(
                     "Correo o contraseña incorrectos."
             );
         }
