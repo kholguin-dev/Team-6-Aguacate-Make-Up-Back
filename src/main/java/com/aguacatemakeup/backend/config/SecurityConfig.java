@@ -25,6 +25,7 @@ public class SecurityConfig {
             throws Exception {
 
         http
+                .cors(Customizer.withDefaults())
                 // 2. Desactivamos CSRF para nuestra API REST sin sesiones
                 .csrf(AbstractHttpConfigurer::disable)
 
