@@ -38,6 +38,7 @@ public class SecurityConfig {
             throws Exception {
 
         http
+                .cors(Customizer.withDefaults())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 // 2. Desactivamos CSRF para nuestra API REST sin sesiones
