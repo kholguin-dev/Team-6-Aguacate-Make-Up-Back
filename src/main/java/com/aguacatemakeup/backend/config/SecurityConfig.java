@@ -84,6 +84,27 @@ public class SecurityConfig {
                                 "/api/productos/*/imagenes"
                         ).permitAll()
 
+                        // ADMINISTRADOR: administración de imágenes de productos
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/imagenes-producto/**"
+                        ).hasRole("ADMINISTRADOR")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/imagenes-producto/**"
+                        ).hasRole("ADMINISTRADOR")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/imagenes-producto/**"
+                        ).hasRole("ADMINISTRADOR")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/imagenes-producto/**"
+                        ).hasRole("ADMINISTRADOR")
+
                         // ADMINISTRADOR: consultar todos los usuarios
                         .requestMatchers(
                                 HttpMethod.GET,
