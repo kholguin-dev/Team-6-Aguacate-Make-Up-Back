@@ -38,7 +38,6 @@ public class SecurityConfig {
             throws Exception {
 
         http
-                .cors(Customizer.withDefaults())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 // 2. Desactivamos CSRF para nuestra API REST sin sesiones
@@ -46,6 +45,9 @@ public class SecurityConfig {
 
                 // 3. Definimos qué endpoints son públicos y cuáles protegidos
                 .authorizeHttpRequests(auth -> auth
+
+                        // Permitir peticiones preflight OPTIONS para CORS
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // REGISTRO: cualquier persona puede registrarse
                         .requestMatchers(
@@ -219,6 +221,7 @@ public class SecurityConfig {
 
         // Orígenes permitidos del frontend
         configuracionCors.setAllowedOrigins(List.of(
+                "https://aguacate-makeup.netlify.app",
                 "http://127.0.0.1:5500",
                 "http://localhost:5500"
         ));
