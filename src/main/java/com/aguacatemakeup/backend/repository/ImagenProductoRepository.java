@@ -23,3 +23,4 @@ public interface ImagenProductoRepository
     boolean existsByProducto_IdProductoAndEsPrincipalTrueAndIdImagenNot(
             Long idProducto, Long idImagen);
 }
+

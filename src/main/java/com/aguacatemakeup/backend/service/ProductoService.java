@@ -259,20 +259,21 @@ public class ProductoService {
 
     // 7. Eliminar un producto
     @Transactional
-    public void eliminarProducto(Long idProducto) {
 
-        Producto producto = obtenerProductoPorId(idProducto);
+// Eliminación lógica de un producto
+    public void eliminarProducto(Long id) {
 
-        boolean estaEnUnCarrito =
-                detalleCarritoRepository
-                        .existsByProducto_IdProducto(idProducto);
+        // Buscar el producto por su ID
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "No se encontró el producto con ID: " + id
+                ));
 
-        if (estaEnUnCarrito) {
-            throw new RuntimeException(
-                    "No se puede eliminar el producto porque está asociado a un carrito");
-        }
+        // Desactivar el producto, no eliminarlo físicamente
+        producto.setActivo(false);
 
-        productoRepository.delete(producto);
+        // Guardar los cambios en la base de datos
+        productoRepository.save(producto);
     }
 
     // Validaciones del producto
